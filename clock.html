@@ -1,0 +1,400 @@
+<div id="lc-clock-root"></div>
+<style>
+  #lc-clock-root {
+    --ink: #1c2321;
+    --paper: #f6f4ee;
+    --line: #d8d3c4;
+    --pine: #2f5233;
+    --pine-deep: #1e3a22;
+    --amber: #c98a2c;
+    --rust: #a8442f;
+    --mono: 'JetBrains Mono', ui-monospace, 'SF Mono', Menlo, monospace;
+    --serif: Georgia, 'Iowan Old Style', 'Times New Roman', serif;
+    font-family: var(--serif);
+    color: var(--ink);
+    background: var(--paper);
+    max-width: 480px;
+    margin: 0 auto;
+    padding: 28px 22px 34px;
+    border: 1px solid var(--line);
+    border-radius: 2px;
+    box-sizing: border-box;
+  }
+  #lc-clock-root * { box-sizing: border-box; }
+
+  .lc-eyebrow {
+    font-family: var(--mono);
+    font-size: 11px;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--pine);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 6px;
+  }
+  .lc-eyebrow::before {
+    content: "";
+    width: 6px;
+    height: 6px;
+    background: var(--pine);
+    border-radius: 50%;
+    display: inline-block;
+  }
+  .lc-title {
+    font-size: 26px;
+    font-weight: 700;
+    line-height: 1.15;
+    margin: 0 0 3px;
+  }
+  .lc-sub {
+    font-family: var(--mono);
+    font-size: 12px;
+    color: #6b6558;
+    margin: 0 0 22px;
+    border-bottom: 1px solid var(--line);
+    padding-bottom: 18px;
+  }
+
+  .lc-field-label {
+    font-family: var(--mono);
+    font-size: 10px;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    color: #6b6558;
+    display: block;
+    margin-bottom: 6px;
+  }
+  #lc-name {
+    width: 100%;
+    font-family: var(--serif);
+    font-size: 18px;
+    padding: 12px 12px;
+    background: #fff;
+    border: 1px solid var(--ink);
+    border-radius: 2px;
+    color: var(--ink);
+    appearance: none;
+    -webkit-appearance: none;
+    background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'><path d='M5 7l5 6 5-6' fill='none' stroke='%231c2321' stroke-width='1.6'/></svg>");
+    background-repeat: no-repeat;
+    background-position: right 12px center;
+    background-size: 15px;
+  }
+  #lc-name:focus-visible, #lc-action:focus-visible {
+    outline: 2px solid var(--pine);
+    outline-offset: 2px;
+  }
+
+  .lc-status-row {
+    margin: 18px 0 4px;
+    font-family: var(--mono);
+    font-size: 12px;
+    min-height: 34px;
+    padding: 10px 12px;
+    border-left: 3px solid var(--line);
+    background: #efece2;
+    color: #4a4636;
+    line-height: 1.5;
+  }
+  .lc-status-row.ok { border-left-color: var(--pine); color: var(--pine-deep); }
+  .lc-status-row.err { border-left-color: var(--rust); color: var(--rust); }
+  .lc-status-row.wait { border-left-color: var(--amber); color: #8a5c1c; }
+
+  #lc-action {
+    width: 100%;
+    margin-top: 16px;
+    padding: 16px;
+    font-family: var(--mono);
+    font-size: 14px;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    font-weight: 600;
+    border: none;
+    border-radius: 2px;
+    cursor: pointer;
+    color: #fdfcf8;
+    background: var(--pine);
+    transition: background 0.15s ease, transform 0.05s ease;
+  }
+  #lc-action:hover:not(:disabled) { background: var(--pine-deep); }
+  #lc-action:active:not(:disabled) { transform: scale(0.99); }
+  #lc-action:disabled { background: #bcb9ab; cursor: not-allowed; }
+  #lc-action.out { background: var(--rust); }
+  #lc-action.out:hover:not(:disabled) { background: #832f1e; }
+
+  .lc-log-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    margin: 30px 0 10px;
+  }
+  .lc-log-head h2 {
+    font-family: var(--mono);
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    color: #6b6558;
+    margin: 0;
+    font-weight: 600;
+  }
+  #lc-refresh {
+    font-family: var(--mono);
+    font-size: 10px;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    background: none;
+    border: 1px solid var(--line);
+    color: #6b6558;
+    padding: 5px 9px;
+    border-radius: 2px;
+    cursor: pointer;
+  }
+  #lc-refresh:hover { border-color: var(--ink); color: var(--ink); }
+
+  #lc-log {
+    border-top: 1px solid var(--line);
+  }
+  .lc-row {
+    display: grid;
+    grid-template-columns: 1fr auto auto;
+    gap: 10px;
+    align-items: center;
+    padding: 9px 2px;
+    border-bottom: 1px solid var(--line);
+    font-size: 13px;
+  }
+  .lc-row .lc-r-name { font-weight: 700; }
+  .lc-row .lc-r-when { font-family: var(--mono); font-size: 11px; color: #6b6558; text-align: right; }
+  .lc-pill {
+    font-family: var(--mono);
+    font-size: 10px;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    padding: 3px 7px;
+    border-radius: 10px;
+    white-space: nowrap;
+  }
+  .lc-pill.in { background: #e4ede2; color: var(--pine-deep); }
+  .lc-pill.out { background: #f1e0da; color: var(--rust); }
+  .lc-empty {
+    font-family: var(--mono);
+    font-size: 12px;
+    color: #918c7c;
+    padding: 16px 2px;
+    text-align: center;
+  }
+</style>
+<script>
+(function () {
+  const NAMES = ["Angie", "Dalton", "Bridger", "Brad", "Summer", "Gabe", "Logan", "Santiago"];
+  const CENTER = { lat: 43.6152228, lng: -116.20353609999998 };
+  const RADIUS_METERS = 200;
+  const SHEET_URL = "https://script.google.com/macros/s/AKfycbwDZGbsQCieiO48yW1VxVr7vacucEjKqK7A5KgALdTSCAPZnBiyOnhcccw2jOtt0MYBKg/exec";
+
+  const root = document.getElementById("lc-clock-root");
+  root.innerHTML = `
+    <div class="lc-eyebrow">Learning Center</div>
+    <h1 class="lc-title">Time Clock</h1>
+    <p class="lc-sub">Select your name, then clock in or out. Must be on site — within ${RADIUS_METERS}m of 777 W Main St.</p>
+
+    <label class="lc-field-label" for="lc-name">TA name</label>
+    <select id="lc-name">
+      <option value="" disabled selected>Choose your name</option>
+      ${NAMES.map(n => `<option value="${n}">${n}</option>`).join("")}
+    </select>
+
+    <div id="lc-status" class="lc-status-row wait">Select your name to continue.</div>
+    <button id="lc-action" disabled>Select a name</button>
+
+    <div class="lc-log-head">
+      <h2>Today's activity</h2>
+      <button id="lc-refresh" type="button">Refresh</button>
+    </div>
+    <div id="lc-log"><div class="lc-empty">Loading…</div></div>
+  `;
+
+  const nameSelect = root.querySelector("#lc-name");
+  const statusEl = root.querySelector("#lc-status");
+  const actionBtn = root.querySelector("#lc-action");
+  const logEl = root.querySelector("#lc-log");
+  const refreshBtn = root.querySelector("#lc-refresh");
+
+  let log = [];
+  let pending = false;
+
+  function haversineMeters(a, b) {
+    const R = 6371000;
+    const toRad = d => (d * Math.PI) / 180;
+    const dLat = toRad(b.lat - a.lat);
+    const dLng = toRad(b.lng - a.lng);
+    const lat1 = toRad(a.lat);
+    const lat2 = toRad(b.lat);
+    const h =
+      Math.sin(dLat / 2) ** 2 +
+      Math.cos(lat1) * Math.cos(lat2) * Math.sin(dLng / 2) ** 2;
+    return 2 * R * Math.asin(Math.sqrt(h));
+  }
+
+  function lastActionFor(name) {
+    for (let i = log.length - 1; i >= 0; i--) {
+      if (log[i].name === name) return log[i].action;
+    }
+    return null;
+  }
+
+  function fmtWhen(ts) {
+    const d = new Date(ts);
+    return d.toLocaleString(undefined, {
+      month: "short", day: "numeric", hour: "numeric", minute: "2-digit"
+    });
+  }
+
+  function renderLog() {
+    if (!log.length) {
+      logEl.innerHTML = `<div class="lc-empty">No clock-ins yet today.</div>`;
+      return;
+    }
+    const recent = log.slice().reverse().slice(0, 25);
+    logEl.innerHTML = recent.map(e => `
+      <div class="lc-row">
+        <span class="lc-r-name">${e.name}</span>
+        <span class="lc-pill ${e.action}">${e.action === "in" ? "Clocked in" : "Clocked out"}</span>
+        <span class="lc-r-when">${fmtWhen(e.ts)}</span>
+      </div>
+    `).join("");
+  }
+
+  function refreshActionButton() {
+    const name = nameSelect.value;
+    if (!name) {
+      actionBtn.disabled = true;
+      actionBtn.textContent = "Select a name";
+      actionBtn.classList.remove("out");
+      statusEl.className = "lc-status-row wait";
+      statusEl.textContent = "Select your name to continue.";
+      return;
+    }
+    const last = lastActionFor(name);
+    const nextAction = last === "in" ? "out" : "in";
+    actionBtn.disabled = pending;
+    actionBtn.textContent = pending
+      ? "Checking location…"
+      : (nextAction === "in" ? "Clock in" : "Clock out");
+    actionBtn.classList.toggle("out", nextAction === "out");
+    if (!pending) {
+      statusEl.className = "lc-status-row wait";
+      statusEl.textContent = last
+        ? `${name}, you're currently clocked ${last}. Tap below to clock ${nextAction}.`
+        : `${name}, you're not clocked in yet today.`;
+    }
+  }
+
+  async function loadLog() {
+    logEl.innerHTML = `<div class="lc-empty">Loading…</div>`;
+    try {
+      const res = await fetch(SHEET_URL, { method: "GET" });
+      const data = await res.json();
+      log = (Array.isArray(data) ? data : []).map(e => ({
+        name: e.name,
+        action: e.action,
+        ts: Number(e.ts),
+        dist: Number(e.dist),
+        lat: Number(e.lat),
+        lng: Number(e.lng)
+      }));
+      log.sort((a, b) => a.ts - b.ts);
+    } catch (e) {
+      log = [];
+      logEl.innerHTML = `<div class="lc-empty">Couldn't load the log. Check your connection and refresh.</div>`;
+      refreshActionButton();
+      return;
+    }
+    renderLog();
+    refreshActionButton();
+  }
+
+  async function saveEntry(entry) {
+    await fetch(SHEET_URL, {
+      method: "POST",
+      headers: { "Content-Type": "text/plain;charset=utf-8" },
+      body: JSON.stringify(entry)
+    });
+  }
+
+  function getPosition() {
+    return new Promise((resolve, reject) => {
+      if (!navigator.geolocation) {
+        reject(new Error("Geolocation isn't available in this browser."));
+        return;
+      }
+      navigator.geolocation.getCurrentPosition(resolve, reject, {
+        enableHighAccuracy: true,
+        timeout: 15000,
+        maximumAge: 0
+      });
+    });
+  }
+
+  async function handleClock() {
+    const name = nameSelect.value;
+    if (!name || pending) return;
+    const nextAction = lastActionFor(name) === "in" ? "out" : "in";
+
+    pending = true;
+    refreshActionButton();
+    statusEl.className = "lc-status-row wait";
+    statusEl.textContent = "Getting your location…";
+
+    try {
+      const pos = await getPosition();
+      const here = { lat: pos.coords.latitude, lng: pos.coords.longitude };
+      const dist = Math.round(haversineMeters(CENTER, here));
+
+      if (dist > RADIUS_METERS) {
+        statusEl.className = "lc-status-row err";
+        statusEl.textContent = `You're ~${dist}m from the learning center — outside the ${RADIUS_METERS}m range. Clock-${nextAction} blocked.`;
+        pending = false;
+        refreshActionButton();
+        return;
+      }
+
+      const entry = {
+        name,
+        action: nextAction,
+        ts: Date.now(),
+        dist,
+        lat: Number(here.lat.toFixed(5)),
+        lng: Number(here.lng.toFixed(5))
+      };
+      log.push(entry);
+      renderLog();
+      statusEl.className = "lc-status-row ok";
+      statusEl.textContent = `Clocked ${nextAction} — ${dist}m from the center. ✓`;
+
+      try {
+        await saveEntry(entry);
+      } catch (saveErr) {
+        statusEl.className = "lc-status-row err";
+        statusEl.textContent = "Clocked locally, but couldn't reach the shared log. Tell the front desk if this keeps happening.";
+      }
+    } catch (err) {
+      statusEl.className = "lc-status-row err";
+      if (err && err.code === 1) {
+        statusEl.textContent = "Location permission denied. Enable location access and try again.";
+      } else {
+        statusEl.textContent = "Couldn't get your location. Check your connection and try again.";
+      }
+    } finally {
+      pending = false;
+      refreshActionButton();
+    }
+  }
+
+  nameSelect.addEventListener("change", refreshActionButton);
+  actionBtn.addEventListener("click", handleClock);
+  refreshBtn.addEventListener("click", loadLog);
+
+  loadLog();
+})();
+</script>
